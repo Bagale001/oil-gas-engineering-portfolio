@@ -1,0 +1,7 @@
+Parameter,Value,Unit,True value
+Horner slope m,26.05,psi/cycle,26.02
+Reservoir pressure p*,4000.1,psi,4000
+Permeability k,49.9,md,50
+Skin s,2.99,-,3
+Pressure lost to skin,67.6,psi,
+Flow efficiency,73.0,%,
