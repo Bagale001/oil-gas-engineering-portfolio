@@ -1,46 +1,26 @@
-# Decline Curve Analysis of a Volve Field Well (Python)
+# Oil & Gas Engineering Portfolio
 
-Production forecasting for well **15/9-F-12** on Equinor's Volve field (North Sea) using Arps decline curves, with a hindcast check and a comparison against what the well actually produced.
+Petroleum engineering projects in Python, built step by step toward reservoir simulation.
+Author: Ayush Thapa, B.E. Chemical Engineering (Pulchowk Campus, IOE, Tribhuvan University)
 
-![Forecast vs actual](figures/07_F12_forecast_vs_actual.png)
-
-## Why this project
-Decline curve analysis is one of the most widely used tools for forecasting production and estimating reserves. I wanted to test it honestly: first on a synthetic well where the right answer is known, then on real field data where it isn't.
-
-## What I did
-**Part 1: synthetic well** (`01_dca.ipynb`)
-- Generated a hyperbolic decline (qi = 1000 bbl/d, Di = 0.15/month, b = 0.5) with 5% noise.
-- Fitted exponential, hyperbolic and harmonic models with `scipy.optimize.curve_fit`.
-- The hyperbolic fit recovered EUR within about 2% of the true value, and had an 8.4% hindcast error against roughly 50% for the other two models.
-
-**Part 2: Volve well 15/9-F-12** (`02_volve_dca.ipynb`)
-- Cleaned daily data: kept days with at least 20 hours on stream, scaled them to 24-hour rates and averaged by month.
-- Chose the natural decline period Jan 2010 – Aug 2013, leaving out the plateau, a step change and a later intervention.
-- Fitted the three Arps models, ran a 12-month hindcast and forecast to an assumed economic limit of 100 Sm³/d.
-
-## Results (Volve well 15/9-F-12)
-
-| Model | History RMSE (Sm³/d) | Hindcast error | Remaining oil (thousand Sm³) |
+| # | Project | Data | Key result |
 |---|---|---|---|
-| Exponential | 334 | 56.7% | 60 |
-| Hyperbolic (b = 1.16) | 118 | 16.8% | 1,871 |
-| **Harmonic (b = 1), selected** | 126 | **7.4%** | 1,240 |
+| 1 | [Decline curve analysis](02_volve_dca.ipynb) | Equinor Volve field, well 15/9-F-12 (real) | Harmonic Arps model selected: 7.4% hindcast error, 1,240 thousand Sm³ remaining oil to a 100 Sm³/d limit |
+| 2 | [Pressure buildup analysis](03-pressure-buildup/buildup.ipynb) | Synthetic buildup with wellbore storage and skin | Recovered k within 3% using Horner + Bourdet derivative; showed a 4× permeability error from fitting the wrong time window |
 
-![Arps fits](figures/06_F12_fits.png)
+## Project 1: Decline curve analysis (Volve)
+- `01_dca.ipynb`: Part 1, Arps decline models
+- `02_volve_dca.ipynb`: Part 2, real Volve production data: cleaning, fitting exponential / hyperbolic / harmonic models, hindcast and forecast vs actual
 
-## What I learned
-- **The best fit to history is not always the best forecast.** Hyperbolic matched the past best, but harmonic predicted the hidden year about twice as accurately.
-- **b above 1 is a warning sign.** The fitted b was 1.16 to 1.25 and moved with the amount of data used, probably because water injection was supporting reservoir pressure. I capped it at 1.
-- **Real wells change.** Harmonic predicted 430 thousand Sm³ for Sep 2013 – Sep 2016, while the well actually produced 338 thousand Sm³ (27% less). A sudden drop in late 2013, a 2015 intervention and the 2016 field shutdown all broke the decline curve's "nothing changes" assumption.
+## Project 2: Pressure buildup analysis
+- Part 1: Horner analysis validated on data with known answers (k = 49.9 md vs 50, s = 2.99 vs 3)
+- Part 2: wellbore storage, log-log Bourdet derivative for flow-regime identification, correct vs wrong analysis window
 
-## Limitations
-The economic limit is assumed, only one well is analysed, water cut is not modelled, and the causes of the production events are inferred rather than confirmed.
+![Horner plot](03-pressure-buildup/horner_plot.png)
+![Log-log derivative](03-pressure-buildup/loglog_derivative.png)
+
+## Next
+PVT correlations → material balance → reservoir simulation (OPM Flow, Volve model)
 
 ## Data
-Volve field data by **Equinor**, released under the Equinor Open Data Licence. The raw data file is not included in this repository. To reproduce the work, download `Volve production data.xlsx` from Equinor's Volve data page (https://www.equinor.com/energy/volve-data-sharing) and place it in a `data/` folder.
-
-## Tools
-Python, pandas, NumPy, SciPy, Matplotlib, Jupyter.
-
-## Reference
-Arps, J. J. (1945). Analysis of Decline Curves. *Transactions of the AIME*, 160, 228–247.
+Volve data: Equinor Open Data Licence. Buildup data: synthetic, generated in the notebook.
